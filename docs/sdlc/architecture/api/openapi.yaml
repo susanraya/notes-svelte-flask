@@ -2,6 +2,46 @@
 openapi: 3.1.0
 info:
   title: notes svelte flask
-  version: architecture-v0
+  version: architecture-v1
   description: Designed API from the approved architecture (not extracted from code).
-paths: {}
+paths:
+  /:
+    get:
+      summary: Serves the built Svelte SPA (index and static assets) to the browser.
+      description: Serves the built Svelte SPA (index and static assets) to the browser.
+      operationId: get
+      parameters: []
+      responses:
+        '200':
+          description: 200 HTML/JS/CSS static app bundle
+  /health:
+    get:
+      summary: Liveness probe for the static app server.
+      description: Liveness probe for the static app server.
+      operationId: get_health
+      parameters: []
+      responses:
+        '200':
+          description: 200 {"status":"ok"}
+components:
+  schemas:
+    note:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - body
+      - created_at
+      - updated_at

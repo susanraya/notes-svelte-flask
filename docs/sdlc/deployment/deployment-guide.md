@@ -7,7 +7,11 @@ Pushes to `main` run `.github/workflows/deploy.yml`, which builds the API image 
 <!-- sdlc:auto:end how-it-deploys -->
 
 <!-- sdlc:auto:start environments -->
-_No environments recorded._
+| Name | Service | Runtime | Scaling | Environment |
+|---|---|---|---|---|
+| SPA Static Hosting | Amazon S3 + CloudFront | Svelte 5 static build | CDN edge delivery (no app scaling needed) | dev |
+| Static App Server | AWS Elastic Beanstalk (Flask 3.0 via gunicorn) | Python 3.12 / Flask 3.0 | Single small instance (tiny, stateless, serves files only) | dev |
+| PostgreSQL Database | Amazon RDS for PostgreSQL 16 | PostgreSQL 16 | Smallest instance; idle in v1 (holds no note data) | dev |
 <!-- sdlc:auto:end environments -->
 
 <!-- sdlc:auto:start live -->
@@ -15,5 +19,12 @@ _Not deployed yet._
 <!-- sdlc:auto:end live -->
 
 <!-- sdlc:auto:start topology -->
-_No deployment topology recorded._
+```mermaid
+graph LR
+  n_SPA_Static_Hosting["SPA Static Hosting<br/>Amazon S3 + CloudFront"]
+  n_Static_App_Server["Static App Server<br/>AWS Elastic Beanstalk (Flask 3.0 via gunicorn)"]
+  n_PostgreSQL_Database["PostgreSQL Database<br/>Amazon RDS for PostgreSQL 16"]
+  n_SPA_Static_Hosting -->|"HTTPS"| n_Static_App_Server
+  n_Static_App_Server -->|"PostgreSQL/TLS"| n_PostgreSQL_Database
+```
 <!-- sdlc:auto:end topology -->
