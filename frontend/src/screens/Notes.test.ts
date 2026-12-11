@@ -15,7 +15,7 @@ describe("Notes screen", () => {
     navigateMock.mockClear();
   });
 
-  it("[AC-001] shows the empty state with no notes saved yet", async () => {
+  it("[AC-009] shows the empty state with no notes saved yet", async () => {
     render(Notes);
     await tick();
 
@@ -25,7 +25,18 @@ describe("Notes screen", () => {
     ).toBeInTheDocument();
   });
 
-  it("[AC-001] lists a saved note", async () => {
+  it("[AC-009] offers the option to create the first note from the empty state", async () => {
+    render(Notes);
+    await tick();
+
+    const [newNoteButton] = screen.getAllByRole("button", { name: "New note" });
+    await fireEvent.click(newNoteButton);
+    await tick();
+
+    expect(navigateMock).toHaveBeenCalledWith("note");
+  });
+
+  it("[AC-008] lists a saved note by its title", async () => {
     saveNote({ title: "Dentist", body: "Thursday at 2pm, bring the referral letter" });
 
     render(Notes);
@@ -36,14 +47,37 @@ describe("Notes screen", () => {
     expect(screen.queryByText("No notes yet")).not.toBeInTheDocument();
   });
 
-  it("[AC-001] offers the option to start a new note", async () => {
+  it("[AC-008] lists a saved note by its first line when it has no title", async () => {
+    saveNote({ title: "", body: "Buy milk and eggs\nAlso check the fridge filter" });
+
     render(Notes);
     await tick();
 
-    const [newNoteButton] = screen.getAllByRole("button", { name: "New note" });
-    await fireEvent.click(newNoteButton);
+    expect(screen.getByText("Buy milk and eggs")).toBeInTheDocument();
+  });
+
+  it("[AC-010] orders notes with the most-recently-edited note first", async () => {
+    saveNote({ title: "First", body: "Written first" });
+    saveNote({ title: "Second", body: "Written second" });
+    saveNote({ title: "Third", body: "Written third" });
+
+    render(Notes);
     await tick();
 
-    expect(navigateMock).toHaveBeenCalledWith("note");
+    const labels = screen.getAllByText(/^(First|Second|Third)$/).map((el) => el.textContent);
+    expect(labels).toEqual(["Third", "Second", "First"]);
+  });
+
+  it("[AC-010] moves an edited note to the top of the list", async () => {
+    const first = saveNote({ title: "First", body: "Written first" });
+    saveNote({ title: "Second", body: "Written second" });
+
+    saveNote({ id: first!.id, title: "First", body: "Updated after second" });
+
+    render(Notes);
+    await tick();
+
+    const labels = screen.getAllByText(/^(First|Second)$/).map((el) => el.textContent);
+    expect(labels).toEqual(["First", "Second"]);
   });
 });
