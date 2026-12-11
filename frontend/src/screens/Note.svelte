@@ -2,11 +2,23 @@
   import { Button, Icon, Input, Label, Textarea } from "@/lib/ui";
   import { brand } from "@/lib/brand";
   import { useNavigate } from "@/lib/navigate";
-  import { isBlank, saveNote } from "@/lib/notes";
+  import { location } from "@/lib/router.svelte";
+  import { getNote, isBlank, saveNote } from "@/lib/notes";
 
   const navigate = useNavigate();
 
   const hairline = `color-mix(in srgb, ${brand.neutralColor} 32%, transparent)`;
+
+  const firstLine = (text) => (text.split("\n").find((line) => line.trim()) || "").trim();
+
+  // "/note/:id" opens an existing note for reading (AC-011); "/note" opens the blank
+  // composer. The id comes straight from the path: the router has no param extraction of
+  // its own, and this is the only place that needs one.
+  const noteId = $derived.by(() => {
+    const parts = location.path.split("/").filter(Boolean);
+    return parts[0] === "note" && parts.length > 1 ? parts.slice(1).join("/") : undefined;
+  });
+  const viewedNote = $derived(noteId ? getNote(noteId) : undefined);
 
   let title = $state("");
   let body = $state("");
@@ -54,11 +66,17 @@
 
     <header>
       <h1 class="text-[20px] font-semibold leading-tight" style="font-family: {brand.fontHeading};">
-        New note
+        {viewedNote
+          ? viewedNote.title.trim() || firstLine(viewedNote.body) || "Untitled note"
+          : "New note"}
       </h1>
     </header>
 
-    {#if discarded}
+    {#if viewedNote}
+      <div class="mt-5 rounded-[12px] border p-5" style="border-color: {hairline};">
+        <p class="whitespace-pre-wrap text-[16px] leading-[1.6]">{viewedNote.body}</p>
+      </div>
+    {:else if discarded}
       <div class="mt-5 rounded-[12px] border p-5" style="border-color: {hairline};">
         <p class="text-[16px] font-medium">Nothing was typed, so nothing was saved</p>
         <p class="mt-1 text-[14px] leading-[1.6]" style="color: {brand.neutralColor};">

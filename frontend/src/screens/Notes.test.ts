@@ -9,6 +9,25 @@ import { saveNote } from "@/lib/notes";
 
 import Notes from "./Notes.svelte";
 
+describe("Notes screen navigation", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    navigateMock.mockClear();
+  });
+
+  it("[AC-011] navigates to the note screen for the selected note", async () => {
+    const saved = saveNote({ title: "Dentist", body: "Thursday at 2pm, bring the referral letter" });
+
+    render(Notes);
+    await tick();
+
+    await fireEvent.click(screen.getByText("Dentist"));
+    await tick();
+
+    expect(navigateMock).toHaveBeenCalledWith(`note/${saved!.id}`);
+  });
+});
+
 describe("Notes screen", () => {
   beforeEach(() => {
     window.localStorage.clear();

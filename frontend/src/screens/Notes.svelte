@@ -78,7 +78,12 @@
         <ul class="list-none p-0" style="border-top: 1px solid {hairline};">
           {#each notes as note (note.id)}
             <li style="border-bottom: 1px solid {hairline};">
-              <span class="flex w-full items-start gap-2.5 py-2.5 text-left">
+              <button
+                type="button"
+                onclick={() => navigate(`note/${note.id}`)}
+                class="flex w-full items-start gap-2.5 bg-transparent py-2.5 text-left transition-colors duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 motion-reduce:transition-none"
+                style="color: {brand.primaryColor}; --tw-ring-color: {brand.primaryColor};"
+              >
                 <span class="min-w-0 flex-1">
                   <span class="block text-[16px] font-medium leading-tight">{labelOf(note)}</span>
                   <span
@@ -88,7 +93,7 @@
                     {previewOf(note)}
                   </span>
                 </span>
-              </span>
+              </button>
             </li>
           {/each}
         </ul>

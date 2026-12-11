@@ -8,6 +8,7 @@
   export const routes: Array<{ path: string; component: Component; bare?: boolean }> = [
     { path: "/notes", component: Notes },
     { path: "/note", component: Note },
+    { path: "/note/:id", component: Note },
   ];
   // Where an unknown path lands.
   export const fallback = "/notes";
